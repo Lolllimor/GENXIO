@@ -1206,14 +1206,14 @@ html.is-admin .card:hover {
   to { opacity: 1; transform: none; }
 }
 
+/* Both layers drift the same way (opposite the cursor); the nearer embers move more than the far background. */
 .hx-bg {
-  transform: translate3d(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -10px), 0) scale(1.06);
-  transition: transform 0.4s ease-out;
+  transform: translate3d(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -6px), 0) scale(1.05);
   will-change: transform;
 }
 .hx-fx {
-  transform: translate3d(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 14px), 0);
-  transition: transform 0.4s ease-out;
+  transform: translate3d(calc(var(--mx, 0) * -20px), calc(var(--my, 0) * -12px), 0);
+  will-change: transform;
 }
 
 .hero-word { display: inline-block; }
@@ -1226,5 +1226,5 @@ html.is-admin .card:hover {
 @media (prefers-reduced-motion: reduce) {
   .reveal-up, .page-fade, .hero-word, .hero-rise { animation: none; }
   .reveal-hidden { opacity: 1; }
-  .hx-bg, .hx-fx { transform: none; transition: none; }
+  .hx-bg, .hx-fx { transform: none; }
 }

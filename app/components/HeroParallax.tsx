@@ -13,23 +13,32 @@ export default function HeroParallax({ className, children }: { className?: stri
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    // Ease the layers toward the pointer every frame (instead of a CSS transition, which stutters when restarted on each move).
     let raf = 0;
-    let x = 0;
-    let y = 0;
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    const tick = () => {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      el.style.setProperty("--mx", cx.toFixed(4));
+      el.style.setProperty("--my", cy.toFixed(4));
+      raf = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        el.style.setProperty("--mx", x.toFixed(3));
-        el.style.setProperty("--my", y.toFixed(3));
-      });
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      kick();
     };
     const onLeave = () => {
-      el.style.setProperty("--mx", "0");
-      el.style.setProperty("--my", "0");
+      tx = 0;
+      ty = 0;
+      kick();
     };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
