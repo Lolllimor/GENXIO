@@ -216,3 +216,18 @@ export interface CompetitionRow {
   published: boolean;
   created_at: string;
 }
+
+export interface VideoRow {
+  id: string;
+  title: string;
+  caption: string | null;
+  public_id: string;
+  video_url: string;
+  duration: number | null;
+  width: number | null;
+  height: number | null;
+  bytes: number | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+}
