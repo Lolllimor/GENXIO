@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Competitions from "./components/Competitions";
-import TikTokEmbed from "./components/TikTokEmbed";
-import { getOrgTikTokEmbed } from "@/lib/org-socials";
+import VideoShowcase from "./components/VideoShowcase";
+import { getVideos } from "@/lib/videos";
 
 const EMBERS = [
   { left: "6%", size: 3, duration: 7.5, delay: 0, driftX: "10px", color: "var(--purple)" },
@@ -34,7 +34,7 @@ const PILLARS = [
 ];
 
 export default async function Home() {
-  const tiktok = await getOrgTikTokEmbed();
+  const videos = await getVideos();
 
   return (
     <>
@@ -154,26 +154,16 @@ export default async function Home() {
 
       <Competitions />
 
-      {tiktok && (
-        <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[70px]">
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-xl">
-              <div className="eyebrow mb-2.5">From TikTok</div>
-              <h2 className="font-display mb-3 text-[26px] font-bold text-text">{tiktok.title}</h2>
-              {tiktok.caption ? (
-                <p className="text-sm leading-[1.8] text-text-dim">{tiktok.caption}</p>
-              ) : null}
-            </div>
-            <a
-              href={tiktok.watchUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-outline shrink-0"
-            >
-              Open on TikTok
-            </a>
+      {videos.length > 0 && (
+        <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[70px]" aria-labelledby="videos-heading">
+          <div className="mb-7 max-w-xl">
+            <div className="eyebrow mb-2.5">Highlights</div>
+            <h2 id="videos-heading" className="font-display mb-3 text-[26px] font-bold text-text">
+              Watch us play
+            </h2>
+            <p className="text-sm leading-[1.8] text-text-dim">Clips and highlights straight from the squad.</p>
           </div>
-          <TikTokEmbed videoId={tiktok.videoId} title={tiktok.title} />
+          <VideoShowcase videos={videos} />
         </section>
       )}
 
