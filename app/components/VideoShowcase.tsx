@@ -31,7 +31,7 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
 
   return (
     <div
-      className={others ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]" : ""}
+      className={others ? "grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]" : ""}
     >
       <div>
         <div className="relative overflow-hidden border border-line bg-black shadow-[0_30px_80px_-40px_rgba(139,92,246,0.55)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]">
@@ -66,7 +66,7 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
 
       {others && (
         // On desktop the list fills exactly the height of the player column and scrolls inside it if there are many videos.
-        <div className="relative lg:min-h-[240px]">
+        <div className="relative min-w-0 lg:min-h-[240px]">
           <ul
             className="flex gap-3 overflow-x-auto pb-1 lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-visible lg:pb-0"
             aria-label="More videos"
