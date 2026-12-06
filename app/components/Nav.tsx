@@ -11,13 +11,46 @@ const LINKS = [
   { href: "/achievements", label: "Achievements", disabled: true },
 ];
 
+/** In-page sections on the home page. A link only shows if its section is actually rendered. */
+const SECTIONS = [
+  { id: "about", label: "About" },
+  { id: "competed", label: "Competed" },
+  { id: "videos", label: "Videos" },
+];
+
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [found, setFound] = useState<typeof SECTIONS>([]);
+  const [current, setCurrent] = useState<string | null>(null);
+
+  // Scroll-spy: highlight the home-page section that's crossing the middle of the screen.
+  useEffect(() => {
+    if (pathname !== "/") {
+      queueMicrotask(() => {
+        setFound([]);
+        setCurrent(null);
+      });
+      return;
+    }
+    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter((e): e is HTMLElement => Boolean(e));
+    queueMicrotask(() => setFound(SECTIONS.filter((s) => els.some((e) => e.id === s.id))));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (window.scrollY < 200) setCurrent(null);
+    };
     queueMicrotask(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -59,12 +92,13 @@ export default function Nav() {
 
       <div
         className={`${
-          open ? "max-h-[400px]" : "max-h-0"
+          open ? "max-h-[560px]" : "max-h-0"
         } fixed left-0 right-0 top-[76px] flex flex-col items-stretch overflow-hidden border-b border-line bg-bg transition-[max-height] duration-[250ms] md:static md:max-h-none md:flex-row md:items-center md:gap-2.5 md:border-none md:bg-transparent`}
       >
         <div className="flex flex-col md:flex-row md:items-center md:gap-1 md:border md:border-purple/30 md:bg-black/55 md:px-1.5 md:py-1 md:shadow-[0_0_24px_-6px_rgba(139,92,246,0.5)] md:backdrop-blur-md md:[clip-path:polygon(10px_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%,0_10px)]">
-        {LINKS.map((l) => {
-          const active = pathname === l.href;
+        {[...LINKS.slice(0, 1), ...found.map((s) => ({ href: `/#${s.id}`, label: s.label, id: s.id, disabled: false })), ...LINKS.slice(1)].map((l) => {
+          const id = "id" in l ? l.id : undefined;
+          const active = id ? current === id : l.href === "/" ? pathname === "/" && !current : pathname === l.href;
           const className = `group relative border-b border-line px-5 py-4 font-display text-[13px] font-bold uppercase tracking-[0.14em] md:border-none md:px-4 md:py-2.5 after:absolute after:inset-x-4 after:bottom-1 after:h-[2px] after:origin-left after:bg-purple after:shadow-[0_0_10px_var(--purple)] after:transition-transform after:duration-300 [text-shadow:0_1px_10px_rgba(0,0,0,1)] ${
             l.disabled
               ? "pointer-events-none cursor-not-allowed text-white/45 after:scale-x-0"

@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import Competitions from "./components/Competitions";
 import VideoShowcase from "./components/VideoShowcase";
+import HeroParallax from "./components/HeroParallax";
+import RevealOnScroll from "./components/RevealOnScroll";
 import { getVideos } from "@/lib/videos";
 
 const EMBERS = [
@@ -38,17 +40,21 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative -mt-[76px] flex min-h-[580px] items-center overflow-hidden px-5 pb-16 pt-[140px] md:min-h-[clamp(600px,48vw,740px)] md:px-8 md:pb-[80px] md:pt-[150px]">
-        <Image
-          src="/hero-bg.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="pointer-events-none object-cover object-[75%_center] saturate-[1.15] brightness-110 md:object-center"
-        />
+      <RevealOnScroll />
+      <HeroParallax className="relative -mt-[76px] flex min-h-[580px] items-center overflow-hidden px-5 pb-16 pt-[140px] md:min-h-[clamp(600px,48vw,740px)] md:px-8 md:pb-[80px] md:pt-[150px]">
+        <div className="hx-bg pointer-events-none absolute inset-0">
+          <Image
+            src="/hero-bg.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[75%_center] saturate-[1.15] brightness-110 md:object-center"
+          />
+        </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg/95 via-bg/80 via-[45%] to-transparent to-[85%] md:from-bg/95 md:via-bg/70 md:via-[40%]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-bg to-transparent" />
+        <div className="hx-fx pointer-events-none absolute inset-0">
         <div className="light-shaft -left-1/4 -top-10" />
         {EMBERS.map((e, i) => (
           <span
@@ -66,20 +72,23 @@ export default async function Home() {
             }}
           />
         ))}
+        </div>
         <div className="relative z-10 mx-auto w-full max-w-5xl">
-          <div className="mb-3 flex flex-wrap items-center gap-4">
+          <div className="hero-rise mb-3 flex flex-wrap items-center gap-4">
             <div className="eyebrow">GenXio Esports — Call of Duty Mobile</div>
             <span className="live-dot">Recruiting</span>
           </div>
           <h1 className="font-display max-w-2xl text-[38px] font-bold uppercase leading-[1.02] tracking-tight md:text-[64px]">
-            Play. Evolve. <span className="text-purple [text-shadow:0_0_28px_rgba(139,92,246,0.55)]">Dominate.</span>
+            <span className="hero-word">Play.</span>{" "}
+            <span className="hero-word" style={{ ["--d" as string]: "140ms" }}>Evolve.</span>{" "}
+            <span className="hero-word text-purple [text-shadow:0_0_28px_rgba(139,92,246,0.55)]" style={{ ["--d" as string]: "280ms" }}>Dominate.</span>
           </h1>
-          <p className="mt-4 max-w-lg text-[13px] text-text/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.9)] leading-[1.7] md:mt-[18px] md:text-[15px]">
+          <p className="hero-rise mt-4 max-w-lg text-[13px] text-text/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.9)] leading-[1.7] md:mt-[18px] md:text-[15px]" style={{ ["--d" as string]: "420ms" }}>
             GenXio is a competitive Call of Duty Mobile clan built on discipline, skill, and
             unity. We recruit players who want to get better, not just play — MP grinders, BR
             strategists, and everything in between.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3.5">
+          <div className="hero-rise mt-8 flex flex-wrap gap-3.5" style={{ ["--d" as string]: "560ms" }}>
             <Link href="/apply" className="btn btn-primary">
               Join GenXio
             </Link>
@@ -88,23 +97,23 @@ export default async function Home() {
             </span>
           </div>
         </div>
-      </section>
+      </HeroParallax>
 
       <div className="hazard-stripe" />
       <div className="flex flex-wrap justify-center gap-4 border-b border-line bg-panel/40 px-5 py-7 md:gap-8 md:px-8">
-        <div className="stat-readout min-w-[130px] text-center">
+        <div data-reveal className="stat-readout min-w-[130px] text-center">
           <div className="font-display text-2xl font-bold text-text md:text-[28px]">G¹</div>
           <div className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-text-dim">
             Flagship squad
           </div>
         </div>
-        <div className="stat-readout min-w-[130px] text-center">
+        <div data-reveal className="stat-readout min-w-[130px] text-center">
           <div className="font-display text-2xl font-bold text-text md:text-[28px]">MP + BR</div>
           <div className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-text-dim">
             Full roster coverage
           </div>
         </div>
-        <div className="stat-readout min-w-[130px] text-center">
+        <div data-reveal className="stat-readout min-w-[130px] text-center">
           <div className="font-display text-2xl font-bold text-text md:text-[28px]">24/7</div>
           <div className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-text-dim">
             Active community
@@ -112,9 +121,9 @@ export default async function Home() {
         </div>
       </div>
 
-      <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[70px]">
+      <section id="about" className="mx-auto max-w-5xl scroll-mt-[84px] px-5 py-14 md:px-8 md:py-[70px]">
         <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:gap-12">
-          <div>
+          <div data-reveal>
             <div className="eyebrow mb-2.5">Who we are</div>
             <h2 className="font-display mb-4 text-[26px] font-bold text-text">
               One team. One goal.
@@ -132,9 +141,11 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex flex-col gap-3.5">
-            {PILLARS.map((p) => (
+            {PILLARS.map((p, i) => (
               <div
                 key={p.n}
+                data-reveal
+                style={{ ["--d" as string]: `${i * 110}ms` }}
                 className="flex gap-3.5 border border-line bg-panel/60 p-4 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]"
               >
                 <div className="font-display shrink-0 text-sm font-bold text-purple [text-shadow:0_0_10px_rgba(139,92,246,0.5)]">
@@ -155,7 +166,7 @@ export default async function Home() {
       <Competitions />
 
       {videos.length > 0 && (
-        <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[70px]" aria-labelledby="videos-heading">
+        <section id="videos" data-reveal className="mx-auto max-w-5xl scroll-mt-[84px] px-5 py-14 md:px-8 md:py-[70px]" aria-labelledby="videos-heading">
           <div className="mb-7 max-w-xl">
             <div className="eyebrow mb-2.5">Highlights</div>
             <h2 id="videos-heading" className="font-display mb-3 text-[26px] font-bold text-text">
@@ -176,7 +187,7 @@ export default async function Home() {
             maskImage: "radial-gradient(ellipse 60% 100% at 50% 50%, black, transparent)",
           }}
         />
-        <div className="relative z-10">
+        <div data-reveal className="relative z-10">
           <div className="eyebrow mb-3 justify-center">Roster intake open</div>
           <h2 className="font-display mb-3 text-[28px] font-bold uppercase tracking-tight text-text md:text-[34px]">
             Think you have what it takes?

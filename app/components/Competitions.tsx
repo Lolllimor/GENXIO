@@ -1,4 +1,5 @@
 import Image from "next/image";
+import CountUp from "./CountUp";
 import { getCompetitions, type Competition } from "@/lib/competitions";
 
 /** How many cards of each kind show before the rest tuck behind a "Show more" button. */
@@ -25,7 +26,7 @@ const CROSSHAIR = (
 function Readout({ value, label }: { value: number; label: string }) {
   return (
     <div className="stat-readout px-2 text-center md:min-w-[120px]">
-      <div className="font-display text-[34px] font-bold leading-none text-text [text-shadow:0_0_22px_rgba(139,92,246,0.55)]">{String(value).padStart(2, "0")}</div>
+      <div className="font-display text-[34px] font-bold leading-none text-text [text-shadow:0_0_22px_rgba(139,92,246,0.55)]"><CountUp value={value} /></div>
       <div className="mt-1.5 text-[10.5px] uppercase tracking-[0.14em] text-text-dim">{label}</div>
     </div>
   );
@@ -35,7 +36,7 @@ function Readout({ value, label }: { value: number; label: string }) {
 function TournamentCard({ c, index }: { c: Competition; index: number }) {
   const hasArt = Boolean(c.image || c.logo);
   return (
-    <li className={`${CARD_W} group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden border border-amber/30 bg-black transition-all duration-300 hover:-translate-y-1 hover:border-amber/70 hover:shadow-[0_24px_60px_-24px_rgba(255,154,31,0.45)] md:min-h-[270px] [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,22px_100%,0_calc(100%-22px))]`}>
+    <li data-reveal style={{ ["--d" as string]: `${(index % 2) * 120}ms` }} className={`${CARD_W} group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden border border-amber/30 bg-black transition-all duration-300 hover:-translate-y-1 hover:border-amber/70 hover:shadow-[0_24px_60px_-24px_rgba(255,154,31,0.45)] md:min-h-[270px] [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,22px_100%,0_calc(100%-22px))]`}>
       {c.image && (
         <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 512px, 100vw" className="-z-20 object-cover object-[0%_20%] transition-transform md:object-[12%_20%] duration-700 group-hover:scale-105" />
       )}
@@ -77,7 +78,7 @@ function TournamentCard({ c, index }: { c: Competition; index: number }) {
 /** Slimmer card for a scrim series. */
 function ScrimCard({ c, index }: { c: Competition; index: number }) {
   return (
-    <li className={`${CARD_W} group relative flex items-center gap-4 overflow-hidden border border-line bg-panel/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/70 hover:shadow-[0_18px_44px_-24px_rgba(139,92,246,0.6)] md:p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,14px_100%,0_calc(100%-14px))]`}>
+    <li data-reveal style={{ ["--d" as string]: `${(index % 2) * 120}ms` }} className={`${CARD_W} group relative flex items-center gap-4 overflow-hidden border border-line bg-panel/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/70 hover:shadow-[0_18px_44px_-24px_rgba(139,92,246,0.6)] md:p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,14px_100%,0_calc(100%-14px))]`}>
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(139,92,246,0.14),transparent_55%)]" />
       <span className="relative flex h-14 w-14 shrink-0 items-center justify-center border border-purple/60 bg-purple/10 text-purple [clip-path:polygon(8px_0,100%_0,100%_calc(100%-8px),calc(100%-8px)_100%,0_100%,0_8px)]">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-500 group-hover:rotate-90" aria-hidden>
@@ -137,8 +138,8 @@ export function CompetitionsView({ items: all }: { items: Competition[] }) {
   const scrims = all.filter((c) => c.kind === "Scrims");
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[80px]" aria-labelledby="competed-heading">
-      <div className="mb-9 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+    <section id="competed" className="mx-auto max-w-5xl scroll-mt-[84px] px-5 py-14 md:px-8 md:py-[80px]" aria-labelledby="competed-heading">
+      <div data-reveal className="mb-9 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
           <div className="eyebrow mb-2.5">Track record</div>
           <h2 id="competed-heading" className="font-display mb-3 text-[30px] font-bold uppercase leading-none tracking-tight text-text md:text-[40px]">

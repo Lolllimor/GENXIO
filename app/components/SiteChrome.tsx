@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Nav from "./Nav";
 import Footer from "./Footer";
+import BackToTop from "./BackToTop";
 import type { OrgSocialLink } from "@/lib/org-socials";
 
 export default function SiteChrome({
@@ -28,8 +29,12 @@ export default function SiteChrome({
   return (
     <>
       <Nav />
-      {children}
+      {/* keyed by route so each page fades in on navigation */}
+      <div key={pathname} className="page-fade">
+        {children}
+      </div>
       <Footer socials={socials} />
+      <BackToTop />
     </>
   );
 }
