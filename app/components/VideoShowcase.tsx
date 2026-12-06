@@ -80,6 +80,13 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
         {/* This box keeps its space in the page while the player is expanded into theater mode. */}
         <div className="aspect-video w-full">
           <div className={theater ? "fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-3 md:p-10" : "h-full"} onClick={theater ? () => setTheater(false) : undefined}>
+            {theater && (
+              <button type="button" aria-label="Close theater view" onClick={() => setTheater(false)} className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center border border-white/25 bg-black/70 text-white transition-colors hover:border-purple hover:bg-purple/80">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            )}
             <div
               onClick={(e) => e.stopPropagation()}
               className={`group/player relative overflow-hidden bg-black ${
@@ -92,7 +99,7 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
               <video
                 key={current.id}
                 ref={videoRef}
-                className="aspect-video max-h-[86vh] w-full bg-black"
+                className="aspect-video max-h-[80vh] w-full bg-black"
                 controls
                 playsInline
                 preload="metadata"
@@ -106,17 +113,6 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
                 Your browser can&apos;t play this video.
               </video>
 
-              <button type="button" aria-label={theater ? "Close theater view" : "Open theater view"} onClick={() => setTheater((t) => !t)} className={`${OVERLAY_BTN} right-3 top-3`}>
-                {theater ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-                  </svg>
-                )}
-              </button>
               {many && (
                 <>
                   <button type="button" aria-label="Previous video" onClick={() => go(index - 1, true)} className={`${OVERLAY_BTN} left-3 top-1/2 -translate-y-1/2`}>
@@ -130,9 +126,17 @@ export default function VideoShowcase({ videos }: { videos: SiteVideo[] }) {
             </div>
           </div>
         </div>
-        <div className="mt-4">
-          <h3 className="font-display text-[22px] font-bold uppercase tracking-tight text-text md:text-[26px]">{current.title}</h3>
-          {current.caption && <p className="mt-1.5 max-w-2xl text-sm leading-[1.8] text-text-dim">{current.caption}</p>}
+        <div className="mt-4 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="font-display text-[22px] font-bold uppercase tracking-tight text-text md:text-[26px]">{current.title}</h3>
+            {current.caption && <p className="mt-1.5 max-w-2xl text-sm leading-[1.8] text-text-dim">{current.caption}</p>}
+          </div>
+          <button type="button" onClick={() => setTheater(true)} className="flex shrink-0 items-center gap-2 border border-line bg-panel/60 px-3 py-2 font-display text-[10.5px] font-bold uppercase tracking-[0.16em] text-text-dim transition-colors hover:border-purple hover:text-purple">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+            Theater
+          </button>
         </div>
       </div>
 
