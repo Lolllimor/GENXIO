@@ -202,3 +202,17 @@ export interface TournamentPlayer {
   kills: number;
   created_at: string;
 }
+
+export type CompetitionKindDb = "Scrims" | "Tournament";
+
+export interface CompetitionRow {
+  id: string;
+  name: string;
+  kind: CompetitionKindDb;
+  subtitle: string | null;
+  image_url: string | null;
+  logo_url: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+}

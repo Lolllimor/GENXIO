@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Competitions from "./components/Competitions";
 import TikTokEmbed from "./components/TikTokEmbed";
 import { getOrgTikTokEmbed } from "@/lib/org-socials";
 
@@ -150,6 +151,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <Competitions />
 
       {tiktok && (
         <section className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-[70px]">
