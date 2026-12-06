@@ -1,6 +1,12 @@
 import Image from "next/image";
 import { getCompetitions, type Competition } from "@/lib/competitions";
 
+/** How many cards of each kind show before the rest tuck behind a "Show more" button. */
+const MAX_VISIBLE = 4;
+
+/** Two cards per row on desktop, one on phones. */
+const CARD_W = "w-full md:w-[calc(50%-0.5rem)]";
+
 const TROPHY = (
   <>
     <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
@@ -29,7 +35,7 @@ function Readout({ value, label }: { value: number; label: string }) {
 function TournamentCard({ c, index }: { c: Competition; index: number }) {
   const hasArt = Boolean(c.image || c.logo);
   return (
-    <li className="group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden border border-amber/30 bg-black transition-all duration-300 hover:-translate-y-1 hover:border-amber/70 hover:shadow-[0_24px_60px_-24px_rgba(255,154,31,0.45)] md:min-h-[270px] [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,22px_100%,0_calc(100%-22px))]">
+    <li className={`${CARD_W} group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden border border-amber/30 bg-black transition-all duration-300 hover:-translate-y-1 hover:border-amber/70 hover:shadow-[0_24px_60px_-24px_rgba(255,154,31,0.45)] md:min-h-[270px] [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,22px_100%,0_calc(100%-22px))]`}>
       {c.image && (
         <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 512px, 100vw" className="-z-20 object-cover object-[0%_20%] transition-transform md:object-[12%_20%] duration-700 group-hover:scale-105" />
       )}
@@ -71,7 +77,7 @@ function TournamentCard({ c, index }: { c: Competition; index: number }) {
 /** Slimmer card for a scrim series. */
 function ScrimCard({ c, index }: { c: Competition; index: number }) {
   return (
-    <li className="group relative flex items-center gap-4 overflow-hidden border border-line bg-panel/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/70 hover:shadow-[0_18px_44px_-24px_rgba(139,92,246,0.6)] md:p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,14px_100%,0_calc(100%-14px))]">
+    <li className={`${CARD_W} group relative flex items-center gap-4 overflow-hidden border border-line bg-panel/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/70 hover:shadow-[0_18px_44px_-24px_rgba(139,92,246,0.6)] md:p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,14px_100%,0_calc(100%-14px))]`}>
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(139,92,246,0.14),transparent_55%)]" />
       <span className="relative flex h-14 w-14 shrink-0 items-center justify-center border border-purple/60 bg-purple/10 text-purple [clip-path:polygon(8px_0,100%_0,100%_calc(100%-8px),calc(100%-8px)_100%,0_100%,0_8px)]">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-500 group-hover:rotate-90" aria-hidden>
@@ -91,8 +97,41 @@ function ScrimCard({ c, index }: { c: Competition; index: number }) {
   );
 }
 
+/**
+ * One kind of card (all tournaments, or all scrims). Cards keep a fixed size in wrapping rows, so a
+ * leftover card sits centred at the same size rather than stretching or leaving a hole. Past
+ * MAX_VISIBLE the rest tuck behind a plain <details> toggle, so the section never grows endlessly.
+ */
+function Group({ items, one, many, render }: { items: Competition[]; one: string; many: string; render: (c: Competition, i: number) => React.ReactNode }) {
+  if (items.length === 0) return null;
+  const shown = items.slice(0, MAX_VISIBLE);
+  const rest = items.slice(MAX_VISIBLE);
+  const row = "flex flex-wrap justify-center gap-4";
+
+  return (
+    <div>
+      <ul className={row}>{shown.map((c, i) => render(c, i))}</ul>
+      {rest.length > 0 && (
+        <details className="group/more mt-4">
+          <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 border border-line bg-panel/60 px-5 py-2.5 font-display text-[11px] font-bold uppercase tracking-[0.18em] text-text-dim transition-colors hover:border-purple hover:text-purple [&::-webkit-details-marker]:hidden">
+            <span className="group-open/more:hidden">
+              Show {rest.length} more {rest.length === 1 ? one : many}
+            </span>
+            <span className="hidden group-open/more:inline">Show fewer</span>
+          </summary>
+          <ul className={`${row} mt-4`}>{rest.map((c, i) => render(c, MAX_VISIBLE + i))}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 export default async function Competitions() {
-  const all = await getCompetitions();
+  return <CompetitionsView items={await getCompetitions()} />;
+}
+
+/** The whole section. Works for any number of tournaments and scrims, including none of one kind. */
+export function CompetitionsView({ items: all }: { items: Competition[] }) {
   if (all.length === 0) return null;
   const tournaments = all.filter((c) => c.kind === "Tournament");
   const scrims = all.filter((c) => c.kind === "Scrims");
@@ -114,14 +153,10 @@ export default async function Competitions() {
         </div>
       </div>
 
-      <ul className="grid gap-4 md:grid-cols-2">
-        {tournaments.map((c, i) => (
-          <TournamentCard key={c.name} c={c} index={i + 1} />
-        ))}
-        {scrims.map((c, i) => (
-          <ScrimCard key={c.name} c={c} index={tournaments.length + i + 1} />
-        ))}
-      </ul>
+      <div className="space-y-4">
+        <Group items={tournaments} one="tournament" many="tournaments" render={(c, i) => <TournamentCard key={`${c.name}-${i}`} c={c} index={i + 1} />} />
+        <Group items={scrims} one="scrim series" many="scrim series" render={(c, i) => <ScrimCard key={`${c.name}-${i}`} c={c} index={tournaments.length + i + 1} />} />
+      </div>
       <p className="mt-4 text-[11px] text-text-dim/70">Event names, logos and artwork belong to their respective organizers.</p>
     </section>
   );
