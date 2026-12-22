@@ -51,7 +51,7 @@ export default function Wheel({
   const live = segments.filter((s) => s.a1 - s.a0 > 0.05);
 
   return (
-    <svg viewBox="-250 -250 500 500" className="mx-auto block w-full max-w-[460px] select-none" role="img" aria-label="Spinning wheel of players">
+    <svg viewBox="-262 -262 524 524" className="mx-auto block w-full max-w-[460px] select-none" role="img" aria-label="Spinning wheel of players">
       <defs>
         <radialGradient id="wheel-glow" cx="50%" cy="50%" r="50%">
           <stop offset="80%" stopColor="rgba(139,92,246,0)" />
